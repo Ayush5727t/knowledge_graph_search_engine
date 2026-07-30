@@ -1,13 +1,13 @@
 # Phase 1 Weekly Plan (Week 1)
 
 ## Context
-This document summarizes what I will complete this week for **Phase 1 (Research and System Design)**.  
-I will also submit and explain `project_plan.md` as the main overall roadmap.
+This document summarizes what we will complete this week for **Phase 1 (Research and System Design)**.  
+we will also submit and explain `project_plan.md` as the main overall roadmap.
 
 ## Weekly Goal
 Finish a complete design blueprint so implementation can start in Phase 2 without confusion.
 
-## What I Will Do This Week
+## What we Will Do This Week
 1. Finalize the **problem statement** (scope, objectives, and why semantic graph search is needed).
 2. Prepare the **system architecture flow** from raw text to React UI via FastAPI and Neo4j.
 3. Define the **knowledge graph schema**:
