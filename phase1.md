@@ -14,8 +14,8 @@ Finish a complete design blueprint so implementation can start in Phase 2 withou
    - Node types
    - Relationship types (`PREREQUISITE`, `RELATED_TO`, `PART_OF`, `HAS_RESOURCE` / `MENTIONS`)
    - Core node/edge properties
-4. Design the **graph construction pipeline** (cleaning, NLP extraction, relation mapping, Neo4j insertion).
-5. Design the **search pipeline** (query preprocessing, node matching, traversal, ranking).
+4. finalise the structure of the **graph construction pipeline** (cleaning, NLP extraction, relation mapping, Neo4j insertion).
+5. finalise the structure of the **search pipeline** (query preprocessing, node matching, traversal, ranking).
 6. Map graph algorithms to use-cases:
    - BFS -> nearby concepts
    - DFS -> concept exploration
