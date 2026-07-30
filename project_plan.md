@@ -113,7 +113,7 @@ Planned future enhancements:
 |--------|------|------------------|
 | **Member 1** | **Graph Engineer** | - Ontology Design<br>- Neo4j Database<br>- Cypher Queries<br>- Graph Algorithms (BFS, DFS, Topological Sort, Shortest Path) |
 | **Member 2** | **Backend & NLP** | - FastAPI Backend<br>- Text Preprocessing<br>- Entity Extraction<br>- Relation Extraction<br>- Search Pipeline |
-| **Member 3** | **Frontend & Integration** | - React Frontend<br>- UI/UX Design<br>- Authentication<br>- Graph Visualization<br>- System Integration |
+| **Member 3** | **Frontend & Integration** | - Frontend using streamlit<br>- UI/UX Design<br>- Authentication<br>- Graph Visualization<br>- System Integration |
 
 ## Phase 1 Plan (Detailed)
 
@@ -339,4 +339,3 @@ Use a hybrid approach rather than fully automatic relation extraction in Phase 2
 **Result:** At the end of Phase 1 the team has a complete, validated blueprint; Phase 2 can start immediately without architectural indecision.
 
 **Note:** The source emphasizes that these design steps are the most critical: getting them right makes implementation straightforward.
-
