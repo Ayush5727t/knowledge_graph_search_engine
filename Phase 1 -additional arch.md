@@ -74,7 +74,7 @@ Decide:
 
 ### Goal
 
-Design your graph before building it.
+Design r graph before building it.
 
 ### Implement
 
@@ -306,7 +306,7 @@ Define Git branches and milestones.
 * ✅ Team Work Distribution
 * ✅ GitHub Repository Setup
 
-**Result:** At the end of Phase 1, you won't have written the application yet, but you'll have a complete blueprint. Phase 2 can then begin with graph construction immediately, without making architectural decisions during implementation.
+**Result:** At the end of Phase 1,  won't have written the application yet, but 'll have a complete blueprint. Phase 2 can then begin with graph construction immediately, without making architectural decisions during implementation.
 
 
 
@@ -317,13 +317,13 @@ Define Git branches and milestones.
 
 
 
-These are the **hardest and most important** parts of your project. If you get these right, the rest is mostly implementation.
+These are the **hardest and most important** parts of r project. If  get these right, the rest is mostly implementation.
 
 ---
 
 # 1. Creating the Knowledge Graph Schema
 
-This is **not coding**. It's deciding **what objects exist in your graph and how they're connected.**
+This is **not coding**. It's deciding **what objects exist in r graph and how they're connected.**
 
 ## Step 1: Decide the node types
 
@@ -344,7 +344,7 @@ Classes
 
 Each of these becomes a **Concept** node.
 
-You don't need many node types initially.
+ don't need many node types initially.
 
 ```text
 Concept
@@ -371,7 +371,7 @@ Python ----HAS_TOPIC----> Variables
 Variables ----RELATED_TO----> Data Types
 ```
 
-Your project will probably only need **4–6 relationship types**.
+r project will probably only need **4–6 relationship types**.
 
 Example:
 
@@ -433,7 +433,7 @@ Once the schema is fixed, Phase 2 becomes much easier.
 
 This is how **raw text becomes a graph**.
 
-Suppose your input is:
+Suppose r input is:
 
 > "Python functions are reusable blocks of code. Functions require variables."
 
@@ -524,7 +524,7 @@ This helps identify relationships.
 
 ## Step 5: Named Entity / Concept Extraction
 
-This is where you identify **nodes**.
+This is where  identify **nodes**.
 
 Sentence
 
@@ -542,7 +542,7 @@ Variables
 
 These become graph nodes.
 
-You can use:
+ can use:
 
 * spaCy NER
 * Rule-based matching (`EntityRuler`)
@@ -578,7 +578,7 @@ Object
 Variables
 ```
 
-Map it to your schema:
+Map it to r schema:
 
 ```
 Functions
@@ -592,7 +592,7 @@ PREREQUISITE
 Variables
 ```
 
-The relation in the text ("require") is converted into one of your predefined relationship types (`PREREQUISITE`).
+The relation in the text ("require") is converted into one of r predefined relationship types (`PREREQUISITE`).
 
 ---
 
@@ -647,14 +647,14 @@ Neo4j
 
 ---
 
-## One design decision I'd recommend
+## Problem with automatic graph genrations
 
-Don't try to make the graph **fully automatic** in the first version. General-purpose relation extraction is still an active research problem and often produces noisy graphs.
+Graph is not **fully automatic** in the first version. General-purpose relation extraction is still an active research problem and often produces noisy graphs.
 
 Instead, use a **hybrid approach**:
 
 * **spaCy** for tokenization, sentence splitting, and dependency parsing.
 * **Rule-based relation extraction** using dependency patterns and a small mapping of verbs (e.g., `requires` → `PREREQUISITE`, `contains` → `PART_OF`, `uses` → `RELATED_TO`).
-* **Your own ontology** (the schema you designed) to validate every extracted node and relationship before inserting it into Neo4j.
+* **ontology** (the schema  designed) to validate every extracted node and relationship before inserting it into Neo4j.
 
-This approach is much more reliable for a final-year project, demonstrates solid NLP and graph concepts, and gives you a cleaner knowledge graph for BFS, DFS, and other graph algorithms.
+This approach is much more reliable, demonstrates solid NLP and graph concepts, and gives  a cleaner knowledge graph for BFS, DFS, and other graph algorithms.

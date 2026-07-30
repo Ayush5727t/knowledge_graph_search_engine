@@ -107,3 +107,17 @@ Split work among the three members.
 * ✅ Team Work Division
 
 This is concise but still gives you everything needed before writing a single line of code. Phase 2 can then focus entirely on implementation.
+
+
+The project is divided into **8 phases**, where each phase builds on the previous one. The goal is to develop the system incrementally, ensuring that every major component is completed and tested before moving forward.
+
+| Phase | Purpose | Main Deliverable |
+|-------|---------|------------------|
+| **Phase 1 – Foundation** | Convert raw text into a structured knowledge graph. | Text preprocessing, entity & relation extraction, graph schema, Neo4j graph creation. |
+| **Phase 2 – Graph Population & Validation** | Improve and validate graph construction. | Better extraction pipeline, duplicate resolution, schema refinement, graph quality checks. |
+| **Phase 3 – Query Processing** | Understand user queries. | NLP-based query preprocessing, entity detection, intent identification, Cypher query generation. |
+| **Phase 4 – Graph Search Engine** | Retrieve answers from Neo4j. | Search API, Cypher execution, formatted search results, basic ranking. |
+| **Phase 5 – Intelligent Retrieval** | Make search smarter. | Graph algorithms (PageRank, shortest path, similarity), query expansion, context-aware retrieval. |
+| **Phase 6 – Backend Integration** | Connect all modules into one service. | FastAPI backend, upload pipeline, graph creation endpoint, search endpoint. |
+| **Phase 7 – Frontend & Visualization** | Build the user interface. | Web app for uploading documents, searching, and visualizing the knowledge graph. |
+| **Phase 8 – Testing & Evaluation** | Measure performance and finalize. | Precision/Recall evaluation, response time analysis, usability testing, documentation, deployment readiness. |

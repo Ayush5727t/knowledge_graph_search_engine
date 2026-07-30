@@ -320,7 +320,7 @@ Stages covered in detail:
 - Relation extraction (dependency parsing → mapping to schema relation)
 - Graph construction and insertion into Neo4j
 
-## Design recommendation (from source file)
+## Design
 Use a hybrid approach rather than fully automatic relation extraction in Phase 2: spaCy for segmentation and parsing, rule-based relation extraction using dependency patterns and a small verb→relation mapping, and ontology validation prior to insertion. This yields cleaner graphs for algorithmic use and is more reliable for a project timeline.
 
 ---
@@ -337,5 +337,3 @@ Use a hybrid approach rather than fully automatic relation extraction in Phase 2
 - Team Work Distribution and GitHub Repo Setup
 
 **Result:** At the end of Phase 1 the team has a complete, validated blueprint; Phase 2 can start immediately without architectural indecision.
-
-**Note:** The source emphasizes that these design steps are the most critical: getting them right makes implementation straightforward.
