@@ -55,3 +55,20 @@ def register_exception_handlers(app: FastAPI) -> None:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={"detail": "Database is unavailable. Please try again shortly."},
         )
+
+    @app.exception_handler(Exception)
+    async def catch_all_handler(request: Request, exc: Exception):
+        # Safety net for anything not explicitly handled above (e.g. a
+        # RuntimeError from a service not being initialized, a bug in new
+        # code, a library raising something we haven't seen yet). Without
+        # this, FastAPI's default behavior on an unhandled exception is
+        # controlled by the DEBUG flag — and if DEBUG is ever accidentally
+        # True in production, that means a full stack trace gets rendered
+        # to whoever triggered the bug. This handler always returns a
+        # generic message regardless of DEBUG, while still logging the
+        # real exception server-side (with traceback) so it's debuggable.
+        logger.exception("Unhandled exception on %s %s", request.method, request.url.path)
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={"detail": "An unexpected error occurred."},
+        )

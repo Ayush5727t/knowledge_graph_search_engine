@@ -2,7 +2,6 @@
 Graph CRUD operations. Keeps Cypher out of the API route layer.
 """
 import uuid
-from typing import Any
 
 from neo4j import AsyncDriver
 

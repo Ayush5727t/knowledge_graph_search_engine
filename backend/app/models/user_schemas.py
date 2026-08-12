@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models.orm import KnowledgeStatus
 
@@ -9,7 +9,12 @@ from app.models.orm import KnowledgeStatus
 class UserCreate(BaseModel):
     name: str
     email: EmailStr
-    password: str
+    # min_length=8 is a baseline, not a full policy — add complexity rules
+    # (uppercase/digit/symbol) here later if your team wants stricter
+    # requirements. max_length=128 caps bcrypt's hashing cost on
+    # pathologically long input (bcrypt itself silently truncates at 72
+    # bytes, so anything beyond that adds cost without adding security).
+    password: str = Field(..., min_length=8, max_length=128)
 
 
 class UserLogin(BaseModel):

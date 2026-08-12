@@ -79,6 +79,14 @@ full-text index (`app/db/bootstrap.py`) exist — safe to run repeatedly.
 | DELETE | `/api/v1/graph/nodes/{id}`        | Delete a node (and its relationships) |
 | POST   | `/api/v1/graph/edges`             | Create/upsert an edge between nodes   |
 | GET    | `/api/v1/graph/nodes/{id}/neighbors?depth=1` | Traverse neighbors          |
+| GET    | `/api/v1/graph/algorithms/bfs/{id}`          | Breadth-first traversal (Phase 4) |
+| GET    | `/api/v1/graph/algorithms/dfs/{id}`          | Depth-first traversal (Phase 4) |
+| GET    | `/api/v1/graph/algorithms/shortest-path?source_id=..&target_id=..` | Shortest path between two nodes (Phase 4) |
+| GET    | `/api/v1/graph/algorithms/directed/{id}`     | Outgoing relationships only (Phase 4) |
+| GET    | `/api/v1/graph/algorithms/reverse/{id}`      | Incoming relationships only (Phase 4) |
+| GET    | `/api/v1/graph/algorithms/relationship-filtered/{id}?relationship_type=..` | Follow only one relationship type (Phase 4) |
+| GET    | `/api/v1/graph/algorithms/combined/{id}`     | Adaptive traversal — widens only if needed (Phase 4) |
+| GET    | `/api/v1/graph/algorithms/topological-sort?relationship_type=..` | Dependency-ordered sort (Phase 4) |
 | POST   | `/api/v1/auth/register`           | Create an account                     |
 | POST   | `/api/v1/auth/login`              | Log in, get a JWT access token        |
 | GET    | `/api/v1/users/{id}`              | Get user profile *(auth required)*    |
@@ -124,6 +132,53 @@ curl -X POST http://localhost:8000/api/v1/graph/nodes \
 ```bash
 curl "http://localhost:8000/api/v1/search?q=graphs&expand=true"
 ```
+
+## Phase 4: Graph Algorithms
+
+`app/services/graph_algorithms_service.py` — separate from
+`graph_service.py` on purpose: that file is basic CRUD + generic
+neighbor traversal, this one is the specific named algorithms from your
+Phase 4 plan.
+
+**Where this came from:** your team already researched and benchmarked
+BFS, DFS, Shortest Path, and several other traversal strategies in
+`GRAPH-DESIGN/phase3.ipynb` (see
+`GRAPH-DESIGN/Knowledge Graph & Traversal Evaluation — Summary.md` for
+the F1/timing results). That notebook code is standalone research —
+synchronous driver, matches nodes by a `name` property. This service
+adapts the same logic for the actual running API — async driver,
+matches by `id` (consistent with the rest of this backend).
+
+| Algorithm | Method | What it does |
+|---|---|---|
+| BFS | `bfs(start_id, max_depth, limit)` | Level-by-level traversal, one query per depth (not per node) |
+| DFS | `dfs(start_id, max_depth, limit)` | Iterative stack (not recursive — avoids Python recursion limits) |
+| Shortest Path | `shortest_path(source_id, target_id)` | Neo4j's built-in `shortestPath()` |
+| Directed | `directed_traversal(start_id, limit)` | Outgoing relationships only |
+| Reverse | `reverse_traversal(start_id, limit)` | Incoming relationships only |
+| Relationship-Filtered | `relationship_filtered(start_id, relationship_type, limit)` | Follow only one relationship type |
+| Combined/Adaptive | `combined_traversal(start_id, minimum_results, limit)` | Starts narrow, widens only if there aren't enough results yet |
+| **Topological Sort** | `topological_sort(relationship_type, label)` | **New — wasn't in the notebook.** Kahn's algorithm, orders nodes so every edge `(a)-[REL]->(b)` has `a` before `b`. Useful for ordering topics by prerequisite relationships into a valid learning-path order. |
+
+**Topological Sort will raise on a cycle** (`ValueError`, surfaced as a
+409 from the API) — a real possibility in an auto-extracted knowledge
+graph, not just a theoretical edge case, so don't be surprised if you
+hit it once real data is loaded. If you do, it usually means the
+`relationship_type` you sorted on isn't actually acyclic in your data —
+worth checking your graph construction pipeline for that.
+
+**Testing note:** Kahn's algorithm (topological sort's core logic) is
+separated into a standalone pure function specifically so it can be
+tested without a database connection — see
+`tests/test_graph_algorithms.py` for real inputs (a DAG, a cycle, a
+diamond shape, a linear chain) with actual assertions, not just "does it
+run." BFS/DFS/etc. need a real graph to test meaningfully, so
+`tests/test_algorithms_routes.py` tests the route layer (validation,
+status codes) via stub services instead — same pattern used for
+`graph.py`/`search.py`. If you get Neo4j available in CI, true
+integration tests against real graph data would be the natural next
+step to actually validate the Cypher itself, not just the routing
+around it.
 
 ## Where your existing Python pipeline plugs in
 
@@ -266,12 +321,65 @@ Both limits are proven with real repeated-request tests in
 failures return clean JSON (e.g. `{"detail": "..."}` with an appropriate
 status code) instead of leaking a raw Python stack trace as a 500 —
 covers Neo4j connection loss (503), bad Cypher (400), Postgres integrity
-errors (409), and general Postgres unavailability (503).
+errors (409), general Postgres unavailability (503), and a catch-all for
+anything else unhandled (500, generic message, real exception logged
+server-side only).
+
+## Security audit notes
+
+A real audit pass was run on this codebase (not just eyeballing it) —
+`pyflakes` for dead code, `bandit` for security anti-patterns, and
+`pip-audit` for known CVEs in dependencies. Worth knowing what was found
+and what's still open:
+
+**Fixed:**
+- `DEBUG` used to default to `True`, which — combined with FastAPI's
+  debug mode — meant any unhandled exception rendered a full HTML stack
+  trace **to the client** unless someone explicitly set `DEBUG=false`
+  before deploying. Now defaults to `False`; `.env.example` explicitly
+  sets `true` for local dev.
+- Added a catch-all exception handler as a safety net for any exception
+  type not explicitly enumerated in `error_handlers.py` — always returns
+  a generic message to the client, always logs the real exception
+  server-side.
+- No password strength validation existed — `UserCreate` accepted any
+  string, including empty. Added `min_length=8, max_length=128`.
+- `get_progress`/`list_bookmarks` had no result limit, unlike
+  `get_history` which already paginated — now consistent (default 200,
+  max 500).
+- A connection-leak risk in `/health/ready` (was hijacking a FastAPI
+  dependency generator outside its intended context) — fixed to use the
+  session factory directly.
+- Dependency versions bumped to patched releases: `python-jose`
+  (3.3.0→3.4.0, was carrying a **critical 9.3 CVSS algorithm-confusion
+  vulnerability**), `fastapi`/`starlette` (pulled in multiple DoS fixes),
+  `python-multipart`, `python-dotenv`, `pytest`/`pytest-asyncio`.
+
+**Known, accepted (not silently ignored):**
+- `pyasn1` and `ecdsa` — both transitive dependencies of `python-jose`,
+  both still carry known advisories, and both are **pinned below their
+  latest patched version on purpose**: `python-jose==3.4.0` declares a
+  hard constraint of `pyasn1<0.5.0`, so installing a newer `pyasn1`
+  creates an unreproducible, conflicting dependency tree (verified this
+  directly — pip flags the conflict). Since this API only uses HS256
+  (HMAC, no ASN.1/elliptic-curve math involved), the vulnerable code
+  paths in both packages are never actually exercised — but if you ever
+  add RS256/ES256 support, revisit this.
+- **CORS defaults to `allow_origins=["*"]` with `allow_credentials=True`**
+  — convenient for local dev, but restrict `ALLOWED_ORIGINS` in `.env` to
+  your actual frontend's origin(s) before deploying anywhere real. Left
+  as-is rather than silently changed, since tightening it would break
+  local dev without a frontend origin configured yet.
+- **Rate limiting is IP-based via `request.client.host`** (see
+  `app/core/rate_limit.py`), which will see the wrong IP (or the same IP
+  for every user) behind any reverse proxy/load balancer. Needs
+  proxy-aware configuration (trusted `X-Forwarded-For` handling) before
+  a real production deployment behind Nginx/a cloud load balancer.
 
 ## Tests
 
 ```bash
-pytest          # runs all 20 tests
+pytest          # runs all 39 tests
 pytest -v       # verbose, see each test name
 ```
 

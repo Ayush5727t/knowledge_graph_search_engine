@@ -78,8 +78,8 @@ class UserService:
         await self.session.refresh(existing)
         return existing
 
-    async def get_progress(self, user_id: uuid.UUID) -> list[KnowledgeScore]:
-        stmt = select(KnowledgeScore).where(KnowledgeScore.user_id == user_id)
+    async def get_progress(self, user_id: uuid.UUID, limit: int = 200) -> list[KnowledgeScore]:
+        stmt = select(KnowledgeScore).where(KnowledgeScore.user_id == user_id).limit(limit)
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
@@ -98,8 +98,8 @@ class UserService:
         await self.session.refresh(bookmark)
         return bookmark
 
-    async def list_bookmarks(self, user_id: uuid.UUID) -> list[Bookmark]:
-        stmt = select(Bookmark).where(Bookmark.user_id == user_id)
+    async def list_bookmarks(self, user_id: uuid.UUID, limit: int = 200) -> list[Bookmark]:
+        stmt = select(Bookmark).where(Bookmark.user_id == user_id).limit(limit)
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 

@@ -9,7 +9,13 @@ class Settings(BaseSettings):
     # App
     APP_NAME: str = "Graph Search Engine"
     ENV: str = "development"
-    DEBUG: bool = True
+    # Defaults to False on purpose: FastAPI's debug mode renders full HTML
+    # stack traces to the CLIENT on any unhandled exception. Defaulting to
+    # True would mean anyone who forgets to set DEBUG=false in production
+    # leaks internals (file paths, code, possibly env values in locals) to
+    # whoever triggers a bug. Opt into True explicitly for local dev only
+    # (see .env.example).
+    DEBUG: bool = False
     API_V1_PREFIX: str = "/api/v1"
 
     # Neo4j

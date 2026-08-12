@@ -64,10 +64,11 @@ async def upsert_knowledge(
 @router.get("/{user_id}/progress", response_model=list[KnowledgeScoreOut])
 async def get_progress(
     user_id: uuid.UUID,
+    limit: int = Query(200, ge=1, le=500),
     current_user: User = Depends(require_self),
     service: UserService = Depends(get_user_service),
 ):
-    return await service.get_progress(user_id)
+    return await service.get_progress(user_id, limit)
 
 
 # --- bookmarks ---
@@ -85,10 +86,11 @@ async def add_bookmark(
 @router.get("/{user_id}/bookmarks", response_model=list[BookmarkOut])
 async def list_bookmarks(
     user_id: uuid.UUID,
+    limit: int = Query(200, ge=1, le=500),
     current_user: User = Depends(require_self),
     service: UserService = Depends(get_user_service),
 ):
-    return await service.list_bookmarks(user_id)
+    return await service.list_bookmarks(user_id, limit)
 
 
 @router.delete("/{user_id}/bookmarks/{topic_id}", status_code=204)

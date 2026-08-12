@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.db.neo4j_driver import get_driver
-from app.db.postgres import get_session
+from app.db.postgres import get_session_factory
 
 router = APIRouter(tags=["health"])
 
@@ -33,10 +33,10 @@ async def readiness_check():
         healthy = False
 
     try:
-        async for session in get_session():
+        session_factory = get_session_factory()
+        async with session_factory() as session:
             await session.execute(text("SELECT 1"))
-            checks["postgres"] = "ok"
-            break
+        checks["postgres"] = "ok"
     except (SQLAlchemyError, RuntimeError) as e:
         checks["postgres"] = f"error: {e}"
         healthy = False

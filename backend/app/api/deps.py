@@ -10,6 +10,7 @@ from app.core.security import decode_access_token
 from app.db.neo4j_driver import get_driver
 from app.db.postgres import get_session
 from app.models.orm import User
+from app.services.graph_algorithms_service import GraphAlgorithmsService
 from app.services.graph_service import GraphService
 from app.services.search_service import SearchService
 from app.services.user_service import UserService
@@ -21,6 +22,10 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_PREFIX}/auth/lo
 
 def get_graph_service() -> GraphService:
     return GraphService(get_driver())
+
+
+def get_graph_algorithms_service() -> GraphAlgorithmsService:
+    return GraphAlgorithmsService(get_driver())
 
 
 def get_search_service() -> SearchService:

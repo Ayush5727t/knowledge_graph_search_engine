@@ -17,7 +17,7 @@ class SearchService:
     async def fulltext_search(self, query: str, limit: int | None = None) -> SearchResponse:
         limit = min(limit or settings.DEFAULT_SEARCH_LIMIT, settings.MAX_SEARCH_LIMIT)
 
-        cypher = f"""
+        cypher = """
         CALL db.index.fulltext.queryNodes($index_name, $query) YIELD node, score
         RETURN node, labels(node) AS labels, score
         ORDER BY score DESC

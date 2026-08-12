@@ -49,3 +49,26 @@ class NeighborsResponse(BaseModel):
     depth: int
     nodes: list[NodeOut]
     edges: list[EdgeOut]
+
+
+class TraversalResponse(BaseModel):
+    """Generic response shape for BFS/DFS/Directed/Reverse/Relationship-Filtered/Combined."""
+    method: str
+    start_id: str
+    count: int
+    node_ids: list[str]
+
+
+class ShortestPathResponse(BaseModel):
+    source_id: str
+    target_id: str
+    found: bool
+    path: list[str]
+    length: int
+
+
+class TopologicalSortResponse(BaseModel):
+    relationship_type: str
+    label: Optional[str] = None
+    count: int
+    order: list[str]

@@ -3,16 +3,14 @@ Shared fixtures.
 
 - Postgres-backed routes (auth, users) run against a real (SQLite) async
   DB via connect_to_postgres, so their actual logic is exercised.
-- Neo4j-backed routes (search, graph) can't spin up a real Neo4j instance
-  in CI, so those tests use dependency_overrides with a stub GraphService/
-  SearchService instead — see test_graph.py / test_search.py.
+- Neo4j-backed routes (search, graph, algorithms) can't spin up a real
+  Neo4j instance in CI, so those tests use dependency_overrides with stub
+  services instead — see test_graph_and_search.py / test_algorithms_routes.py.
 """
-import asyncio
 import os
 
 os.environ.setdefault("POSTGRES_URL", "sqlite+aiosqlite:///./test_ci.db")
 
-import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
