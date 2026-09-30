@@ -1,0 +1,7 @@
+streamlit
+neo4j==5.24.0
+pandas
+openpyxl
+networkx
+matplotlib
+python-dotenv

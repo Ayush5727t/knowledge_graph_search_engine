@@ -1,7 +1,0 @@
-streamlit
-spacy
-pandas
-datasets
-openpyxl
-tqdm
-pyarrow

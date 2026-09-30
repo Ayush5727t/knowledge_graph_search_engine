@@ -1,0 +1,25 @@
+# environments
+venv/
+.venv/
+
+# secrets (keep examples tracked)
+.env
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+*.egg-info/
+
+# notebooks / outputs
+.ipynb_checkpoints/
+*.db
+
+# local databases / caches
+neo4j_data/
+postgres_data/
+.pytest_cache/
+.mypy_cache/
+
+# OS
+.DS_Store
